@@ -1,8 +1,14 @@
-// Programme principal de l'exercice 2.3 : il appelle les fonctions de volume.c et surface.c
-#include <stdio.h>
-#include "sphere.h"  // guillemets : fichier du projet ; < > : bibliothèque du système
+/*
+ * Fichier  : main.c
+ * Objectif : Calculer puis afficher le volume et la surface d'une sphère.
+ * Auteurs  : BA Khadidiatou, MBAYE
+ */
 
-int main() {
+#include <stdio.h>
+#include "sphere.h"
+
+int main(void)
+{
     float rayon = 5.0;
     float volume = calculer_volume(rayon);
     float surface = calculer_surface(rayon);

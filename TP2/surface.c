@@ -1,7 +1,14 @@
-#include <math.h>
-#include "sphere.h"  // permet au compilateur de vérifier que le code suit le prototype
+/*
+ * Fichier  : surface.c
+ * Objectif : Calculer la surface d'une sphère à partir de son rayon.
+ * Auteurs  : BA Khadidiatou, MBAYE
+ */
 
-// Fonction pour calculer la surface d'une sphère : 4 * pi * r^2
-float calculer_surface(float rayon) {
+#include <math.h>
+
+#include "sphere.h"
+
+float calculer_surface(float rayon)
+{
     return 4 * M_PI * pow(rayon, 2);
 }

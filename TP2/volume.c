@@ -1,8 +1,15 @@
-#include <math.h>
-#include "sphere.h"  // permet au compilateur de vérifier que le code suit le prototype
+/*
+ * Fichier  : volume.c
+ * Objectif : Calculer le volume d'une sphère à partir de son rayon.
+ * Auteurs  : BA Khadidiatou, MBAYE
+ */
 
-// Fonction pour calculer le volume d'une sphère : 4/3 * pi * r^3
-// On écrit 4.0 / 3.0 car 4 / 3 entre entiers vaudrait 1 (division entière).
-float calculer_volume(float rayon) {
+#include <math.h>
+
+#include "sphere.h"
+
+float calculer_volume(float rayon)
+{
+    /* Les constantes décimales évitent une division entière (4 / 3 vaudrait 1). */
     return (4.0 / 3.0) * M_PI * pow(rayon, 3);
 }

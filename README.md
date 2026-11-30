@@ -1,4 +1,8 @@
-# TP Programmation – TP2
+# Compte rendu détaillé – TP2
+
+Ce document rassemble les explications détaillées des exercices du TP2. Le résumé officiel et
+l'auto-évaluation par exercice sont dans [TP2/README.md](TP2/README.md). Le compte rendu du TP1 est
+dans [TP1/README.md](TP1/README.md).
 
 ---
 
@@ -351,14 +355,21 @@ Je préfère le Python.                ->  Phrase non trouvée
 
 ---
 
-## Interpréteur (`interpreteur/repl.c`)
+## TP3 – Interpréteur
 
-Pour l'instant, seul `repl.c` contient du code. C'est une boucle qui lit une commande et la traite :
+Le détail du TP3 se trouve dans [TP3/README.md](TP3/README.md).
 
-| Commande | Effet |
-|---|---|
-| `echo <texte>` | Affiche `Echo: <texte>` |
-| `quit` | Arrête le programme, comme Ctrl-D |
-| Autre | Affiche un message d'aide |
+## Difficultés et limites observées au TP2
 
-Les autres fichiers du dossier sont vides.
+Le débogage de `erreurs.c` nous a aidés à distinguer l'endroit où un problème est détecté de
+l'endroit où il est causé : le dépassement commence dans la boucle, même si le programme s'arrête
+plus tard. Pour les chaînes, le point à ne pas oublier est le `'\0'` final et la taille réelle des
+tableaux. Dans `phrases.c`, les occurrences qui se chevauchent ne comptent qu'une fois.
+
+Quelques limites restent présentes, sans empêcher les exercices demandés de fonctionner dans les
+cas testés : `bd_ecole.c` conserve la note initiale si la saisie n'est pas numérique et ne signale
+pas explicitement un nom trop long ; `phrases.c` lit une ligne par blocs de 1023 caractères maximum ;
+`couleurs.c` ne borne pas les composantes entre 0 et 255, car l'énoncé ne l'impose pas.
+
+
+Voir aussi [l'auto-évaluation générale](AUTOEVALUATION.md).
