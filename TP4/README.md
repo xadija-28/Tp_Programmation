@@ -119,9 +119,22 @@ make
 
 # Difficulté
 
-* Supprimer les avertissements : les fonctions `static` de la pile étaient signalées comme inutilisées
-  tant que la conversion ne les appelait pas.
-* Distinguer le signe d'un nombre négatif (`3 * -2`) de l'opérateur moins.
+L'exercice 4.1 est le plus difficile du TP (★★★ dans le sujet) : les trois autres reposent sur lui.
+
+Difficultés rencontrées :
+
+* Les avertissements de compilation : les fonctions `static` de la pile étaient signalées comme
+  inutilisées tant que la conversion ne les appelait pas.
+* Les tests avant l'exercice 4.4 : `repl.c` n'appelait pas encore nos fonctions, il a fallu un
+  programme de test séparé.
+
+Points délicats du sujet :
+
+* 4.1 : choisir `>=` et non `>` pour les priorités, et distinguer le signe d'un nombre négatif
+  (`3 * -2`) de l'opérateur moins.
+* 4.2 : détecter les parenthèses mal fermées ou mal ouvertes.
+* 4.3 : respecter l'ordre des opérandes pour `-` et `/`.
+* 4.4 : reconnaître si une saisie est infixée ou postfixée, sans casser les commandes du TP3.
 
 # Commentaires
 
