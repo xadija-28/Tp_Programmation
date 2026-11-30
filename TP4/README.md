@@ -115,7 +115,7 @@ make
 
 * Sujet du TP4 : https://github.com/johnsamuelwrites/PLP/blob/main/TP4/TP4.md
 * Code du TP3 (`interpreteur/`), dont nous avons gardé les conventions (1 = succès, 0 = erreur)
-* Claude (assistant IA) : aide à l'écriture du code, aux tests et à la rédaction de ce fichier
+* Claude (assistant IA) : utilisé pour résoudre certaines difficultés
 
 # Difficulté
 
