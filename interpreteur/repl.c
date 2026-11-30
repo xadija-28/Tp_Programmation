@@ -11,9 +11,7 @@
 #include <string.h>
 #include <time.h>
 
-#include "evaluation.h"
-#include "lexer.h"
-#include "parseur.h"
+#include "postfixe.h"
 
 typedef void (*CommandeFunc)(char *argument);
 
@@ -38,7 +36,8 @@ static void afficher_aide(char *argument)
     printf("  help / aide    - Affiche cette aide\n");
     printf("  version        - Affiche la version de l'interpreteur\n");
     printf("  quit / quitter - Ferme l'interpreteur\n");
-    printf("  A op B         - Calcule A + B, A - B, A * B ou A / B\n");
+    printf("  <expression>   - Calcule avec + - * / : 3 + 4 * 5, (3 + 4) * 5\n");
+    printf("                   ou en notation postfixée : 3 4 5 * +\n");
 }
 
 static void traiter_echo(char *argument)
@@ -97,23 +96,42 @@ static int semble_expression(const char *texte)
     while (isspace((unsigned char)*texte))
         texte++;
 
-    return isdigit((unsigned char)*texte) || *texte == '.' ||
+    return isdigit((unsigned char)*texte) || *texte == '.' || *texte == '(' ||
            *texte == '+' || *texte == '-' || *texte == '*' || *texte == '/';
+}
+
+/* Une expression infixée correcte ne finit jamais par un opérateur, alors
+   qu'un calcul postfixé finit toujours par un : on regarde donc la fin */
+static int semble_postfixe(const char *texte)
+{
+    char dernier = '\0';
+
+    for (; *texte != '\0'; texte++)
+    {
+        if (!isspace((unsigned char)*texte))
+            dernier = *texte;
+    }
+
+    return dernier == '+' || dernier == '-' || dernier == '*' || dernier == '/';
 }
 
 static void traiter_expression(const char *texte)
 {
-    Jeton jetons[CAPACITE_JETONS];
-    size_t nombre_jetons;
-    Expression expression;
+    char postfixe[2048];      /* la conversion ajoute des espaces */
+    const char *a_evaluer = texte;
     double resultat;
     char erreur[128];
+    int valide = 1;
 
-    if (!lexer_tokeniser(texte, jetons, CAPACITE_JETONS,
-                        &nombre_jetons, erreur, sizeof(erreur)) ||
-        !parseur_parser(jetons, nombre_jetons, &expression,
-                        erreur, sizeof(erreur)) ||
-        !evaluation_evaluer(&expression, &resultat, erreur, sizeof(erreur)))
+    /* une expression déjà postfixée n'a pas besoin d'être convertie */
+    if (!semble_postfixe(texte))
+    {
+        valide = infixe_vers_postfixe(texte, postfixe, sizeof(postfixe),
+                                      erreur, sizeof(erreur));
+        a_evaluer = postfixe;
+    }
+
+    if (!valide || !evaluer_postfixe(a_evaluer, &resultat, erreur, sizeof(erreur)))
     {
         printf("Erreur de calcul : %s\n", erreur);
         return;
