@@ -1,14 +1,17 @@
 /*
  * Fichier  : postfixe.c
- * Objectif : Convertir une expression infixée en notation postfixée.
+ * Objectif : Convertir une expression infixée en postfixée, puis l'évaluer.
  * Auteurs  : BA Khadidiatou, MBAYE
  */
 
 #include "postfixe.h"
 
 #include <ctype.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+#include "evaluation.h"
 
 #define TAILLE_PILE 256
 
@@ -211,5 +214,98 @@ int infixe_vers_postfixe(const char *infixe, char *sortie, size_t taille,
         if (!sortir(&pile, sortie, taille, &n))
             return echec(erreur, taille_erreur, "Expression trop longue.");
     }
+    return 1;
+}
+
+/* Pile de nombres : ici ce sont les opérandes qui attendent un opérateur */
+typedef struct
+{
+    double elements[TAILLE_PILE];
+    int sommet;
+} PileNombres;
+
+static int empiler_nombre(PileNombres *p, double nombre)
+{
+    if (p->sommet == TAILLE_PILE - 1)
+        return 0;
+
+    p->sommet++;
+    p->elements[p->sommet] = nombre;
+    return 1;
+}
+
+/* Le nombre passe par un pointeur : 0 est une valeur possible, on ne
+   pourrait pas s'en servir pour signaler une pile vide */
+static int depiler_nombre(PileNombres *p, double *nombre)
+{
+    if (p->sommet == -1)
+        return 0;
+
+    *nombre = p->elements[p->sommet];
+    p->sommet--;
+    return 1;
+}
+
+int evaluer_postfixe(const char *postfixe, double *resultat,
+                     char *erreur, size_t taille_erreur)
+{
+    PileNombres pile;
+
+    if (postfixe == NULL || resultat == NULL)
+        return echec(erreur, taille_erreur, "Paramètres invalides.");
+
+    pile.sommet = -1;
+
+    while (*postfixe != '\0')
+    {
+        char c = *postfixe;
+        /* "-2" collé est un nombre négatif, "-" seul est l'opérateur */
+        int signe = (c == '+' || c == '-') &&
+                    (isdigit((unsigned char)postfixe[1]) || postfixe[1] == '.');
+
+        if (isspace((unsigned char)c))
+        {
+            postfixe++;
+        }
+        else if (isdigit((unsigned char)c) || c == '.' || signe)
+        {
+            char *fin;
+            double nombre = strtod(postfixe, &fin);
+            if (fin == postfixe || !isfinite(nombre))
+                return echec(erreur, taille_erreur, "Nombre invalide ou hors limites.");
+            if (!empiler_nombre(&pile, nombre))
+                return echec(erreur, taille_erreur, "Expression trop longue.");
+            postfixe = fin;
+        }
+        else if (priorite(c) > 0)
+        {
+            Expression operation;
+            double valeur;
+
+            /* le premier dépilé est l'opérande de droite : 8 3 - vaut 8 - 3 */
+            if (!depiler_nombre(&pile, &operation.operande2) ||
+                !depiler_nombre(&pile, &operation.operande1))
+                return echec(erreur, taille_erreur, "Il manque un nombre.");
+            operation.operateur = c;
+
+            /* on réutilise le calcul du TP3, qui gère la division par zéro */
+            if (!evaluation_evaluer(&operation, &valeur, erreur, taille_erreur))
+                return 0;
+            if (!empiler_nombre(&pile, valeur))
+                return echec(erreur, taille_erreur, "Expression trop longue.");
+            postfixe++;
+        }
+        else
+        {
+            return echec(erreur, taille_erreur, "Caractère non autorisé.");
+        }
+    }
+
+    if (!depiler_nombre(&pile, resultat))
+        return echec(erreur, taille_erreur, "Expression vide.");
+
+    /* une expression correcte ne laisse qu'un seul nombre : le résultat */
+    if (pile.sommet != -1)
+        return echec(erreur, taille_erreur, "Il manque un opérateur.");
     return 1;
 }

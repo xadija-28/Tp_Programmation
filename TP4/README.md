@@ -4,7 +4,7 @@
 |----------|----------------------------------------|-----------|
 | 4.1      | réalisé | Conversion infixée → postfixée : `3 + 4 * 5` → `3 4 5 * +` |
 | 4.2      | réalisé | Parenthèses : `(3 + 4) * 5` → `3 4 + 5 *` ; `-(3 + 4)` n'est pas géré |
-| 4.3      | non réalisé | |
+| 4.3      | réalisé | Évaluation par pile : `3 4 5 * +` → `23` |
 | 4.4      | non réalisé | |
 
 Le code se trouve dans `interpreteur/`, commun aux TP3, TP4 et TP5.
@@ -50,11 +50,35 @@ Nous avons modifié la fonction de l'exercice 4.1 :
 | `2 (3 + 4)` | Erreur : `Il manque un opérateur avant '('.` |
 | `()` | Erreur : `Il manque un nombre.` |
 
+## Exercice 4.3 – Évaluation de l'expression postfixée
+
+La fonction `evaluer_postfixe` (`postfixe.c`) utilise une pile de nombres :
+
+- un nombre est empilé ;
+- un opérateur dépile deux nombres, puis empile le résultat. Le premier dépilé est l'opérande de
+  droite : `8 3 -` vaut `8 - 3` ;
+- à la fin, il doit rester un seul nombre : le résultat.
+
+Le calcul lui-même est fait par `evaluation_evaluer` (TP3), qui gère déjà la division par zéro.
+
+| Entrée | Résultat |
+|---|---|
+| `3 4 5 * +` | `23` |
+| `3 4 + 5 *` | `35` |
+| `8 3 -` | `5` |
+| `10 2 - 3 -` | `5` |
+| `3 -2 *` | `-6` |
+| `8 0 /` | Erreur : `Division par zéro impossible.` |
+| `3 +` | Erreur : `Il manque un nombre.` |
+| `3 4` | Erreur : `Il manque un opérateur.` |
+| 257 nombres | Erreur : `Expression trop longue.` |
+
 # Bibliothèques
 
 * `<ctype.h>` : `isdigit` et `isspace`, pour reconnaître les chiffres et les espaces
+* `<math.h>` : `isfinite`, pour refuser un nombre hors limites
 * `<stdio.h>` : `snprintf`, pour écrire les messages d'erreur sans dépasser le tableau
-* `<stdlib.h>` : `strtod`, pour trouver la fin d'un nombre
+* `<stdlib.h>` : `strtod`, pour lire un nombre et trouver où il se termine
 * `<stddef.h>` : le type `size_t`
 
 # Références
@@ -71,7 +95,7 @@ Nous avons modifié la fonction de l'exercice 4.1 :
 
 # Commentaires
 
-* La pile contient au maximum 256 éléments ; au-delà, une erreur est renvoyée.
+* Chaque pile contient au maximum 256 éléments ; au-delà, une erreur est renvoyée.
 * `strtod` accepte aussi les écritures `1e2` et `0x10`, comme le lexer du TP3.
 * Le signe `-` n'est accepté que devant un nombre : `-(3 + 4)` est refusé.
 * Le programme de test a son propre `main` : il est placé hors de `interpreteur/`, car le `Makefile`
