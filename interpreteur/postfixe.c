@@ -167,6 +167,33 @@ int infixe_vers_postfixe(const char *infixe, char *sortie, size_t taille,
             attend_nombre = 1;
             infixe++;
         }
+        else if (c == '(')
+        {
+            /* après un nombre ou une ')', il faudrait d'abord un opérateur */
+            if (!attend_nombre)
+                return echec(erreur, taille_erreur, "Il manque un opérateur avant '('.");
+            if (!empiler(&pile, c))
+                return echec(erreur, taille_erreur, "Expression trop longue.");
+            infixe++;
+        }
+        else if (c == ')')
+        {
+            if (attend_nombre)
+                return echec(erreur, taille_erreur, "Il manque un nombre.");
+
+            /* on sort tout ce qui a été empilé depuis la '(' */
+            while (!est_vide(&pile) && sommet(&pile) != '(')
+            {
+                if (!sortir(&pile, sortie, taille, &n))
+                    return echec(erreur, taille_erreur, "Expression trop longue.");
+            }
+            if (est_vide(&pile))
+                return echec(erreur, taille_erreur, "Parenthèse ouvrante manquante.");
+
+            /* la '(' est jetée : la notation postfixée n'en a pas besoin */
+            depiler(&pile);
+            infixe++;
+        }
         else
         {
             return echec(erreur, taille_erreur, "Caractère non autorisé.");
@@ -179,6 +206,8 @@ int infixe_vers_postfixe(const char *infixe, char *sortie, size_t taille,
     /* les opérateurs encore en attente ont maintenant leurs deux opérandes */
     while (!est_vide(&pile))
     {
+        if (sommet(&pile) == '(')
+            return echec(erreur, taille_erreur, "Parenthèse fermante manquante.");
         if (!sortir(&pile, sortie, taille, &n))
             return echec(erreur, taille_erreur, "Expression trop longue.");
     }
